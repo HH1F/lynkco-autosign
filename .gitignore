@@ -1,0 +1,29 @@
+# ===== 凭据（绝对不要提交）=====
+env.json
+env.2.json
+env.3.json
+env.4.json
+env.5.json
+*.bak_share_*
+.gh_token
+gh_profile/
+
+# 运行时状态
+key_watch_state.json
+logs/
+systemd/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 其它
+*.apk
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

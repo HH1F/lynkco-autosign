@@ -1,0 +1,9 @@
+# 统一行尾为 LF：shell 脚本在 Windows 上被转成 CRLF 后，Linux 会报 bad interpreter
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.timer text eol=lf
+*.service text eol=lf
