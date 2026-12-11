@@ -12,6 +12,8 @@ gh_profile/
 key_watch_state.json
 logs/
 systemd/
+# 抓包原文，里面有 token
+lynk_capture/
 
 # Python
 __pycache__/

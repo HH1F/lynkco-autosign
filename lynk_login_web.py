@@ -7,6 +7,11 @@
     2. 页面自动发送短信 -> 输入短信验证码
     3. 登录成功，refreshToken / deviceId 自动写入 env.json
 
+⚠️ 这是一次全新登录。领克服务端是单会话策略，登录成功会把手机上的 App 顶下线
+   （错误码 user-crowded-out），之后还得在手机上重新登录一次。
+   如果不想影响手机，用抓包的方式取凭据（见 README「取 token 的两种方式」）：
+       mitmdump -s capture_token.py  ->  python3 apply_capture.py
+
 用法：
     python lynk_login_web.py 13800138000
     # 或者不带参数启动，在页面里填手机号
@@ -329,6 +334,14 @@ def main():
     if phone and not (phone.isdigit() and len(phone) == 11):
         print(f"[错误] 手机号格式不对: {phone}")
         sys.exit(1)
+
+    print("=" * 62)
+    print("注意：这是一次全新登录。领克服务端只保留一条会话，")
+    print("      登录成功后你手机上的 App 会被挤下线，需要重新登录。")
+    print("      不想踢手机，就别用这个脚本，改成从手机抓包拿 token：")
+    print("        mitmdump -s capture_token.py   →   python3 apply_capture.py")
+    print("=" * 62)
+    print()
 
     host = "0.0.0.0" if ns.lan else "127.0.0.1"
     port_arg = ns.port

@@ -61,11 +61,14 @@ if [ ! -f env.json ]; then
   echo
   echo "  请打开 env.json 填这 5 项，然后重跑 ./start.sh"
   echo
-  echo "    user.token            登录态      ← 跑 python3 lynk_login_web.py 可自动写入"
-  echo "    user.refreshToken     登录态续期  ← 同上，自动写入"
-  echo "    user.deviceId         设备 ID     ← 同上，自动写入"
-  echo "    secrets.nativeAppKey     网关密钥 ← 见 README「三步启动」第 2 步"
-  echo "    secrets.nativeAppSecret  网关密钥 ← 见 README「三步启动」第 2 步"
+  echo "    user.token            登录态"
+  echo "    user.refreshToken     登录态续期   ← 这三项：抓包 apply_capture.py 自动填"
+  echo "    user.deviceId         设备 ID"
+  echo "    secrets.nativeAppKey     网关密钥 ← 见 README「配置」第 3 步"
+  echo "    secrets.nativeAppSecret  网关密钥 ← 见 README「配置」第 3 步"
+  echo
+  echo "  也可以用 python3 lynk_login_web.py 登录，但那会把手机 App 顶下线。"
+  echo "  详细说明见 README「配置」第 2 步。"
   echo
   exit 1
 fi
@@ -112,9 +115,10 @@ done
 case "$CHECK_OUT" in
   BAD*|MISS*)
     echo
-    echo "  填完再跑 ./start.sh。token 三项最省事的填法："
-    echo "    python3 lynk_login_web.py     # 手机号 + 滑块 + 短信，成功后自动写入 env.json"
-    echo "  网关密钥两项见 README「三步启动」第 2 步。"
+    echo "  填完再跑 ./start.sh。token 三项有两个来源："
+    echo "    mitmdump -s capture_token.py   →  python3 apply_capture.py   # 抓包，不影响手机"
+    echo "    python3 lynk_login_web.py                                   # 网页登录，会顶掉手机 App"
+    echo "  网关密钥两项见 README「配置」第 3 步。"
     exit 1
     ;;
 esac
@@ -143,7 +147,7 @@ else
     warn "试跑返回 $RC，看下面的日志尾部，或 python3 watch_key.py --status 查密钥状态"
     tail -n 15 "logs/sign_$(date +%Y%m%d).log" 2>/dev/null || true
     echo
-    echo "  常见原因：token 过期（重新 python3 lynk_login_web.py）、"
+    echo "  常见原因：token 过期（重新抓包 apply_capture.py）、"
     echo "            网关密钥被官方换掉（python3 watch_key.py --status 看是不是 400/403）"
     die "试跑未通过，先修好再装定时任务"
   fi
