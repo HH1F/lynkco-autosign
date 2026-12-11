@@ -57,18 +57,15 @@ echo "=== 2/4 配置检查（env.json）==="
 if [ ! -f env.json ]; then
   cp env.example.json env.json
   chmod 600 env.json
-  warn "已生成 env.json（权限 600），但里面是空的"
+  warn "已生成 env.json（权限 600）"
   echo
-  echo "  请打开 env.json 填这 5 项，然后重跑 ./start.sh"
+  echo "  网关密钥模板里已经填好，还差 user 段三项（token / refreshToken / deviceId）："
   echo
-  echo "    user.token            登录态"
-  echo "    user.refreshToken     登录态续期   ← 这三项：抓包 apply_capture.py 自动填"
-  echo "    user.deviceId         设备 ID"
-  echo "    secrets.nativeAppKey     网关密钥 ← 见 README「配置」第 3 步"
-  echo "    secrets.nativeAppSecret  网关密钥 ← 见 README「配置」第 3 步"
+  echo "    mitmdump -s capture_token.py --listen-host 0.0.0.0 --listen-port 8080"
+  echo "    python3 apply_capture.py     # 抓完自动写入，不影响手机"
   echo
-  echo "  也可以用 python3 lynk_login_web.py 登录，但那会把手机 App 顶下线。"
-  echo "  详细说明见 README「配置」第 2 步。"
+  echo "  或者 python3 lynk_login_web.py 走网页登录，但那会把手机 App 顶下线。"
+  echo "  详细步骤见 README「配置」第 2 步。"
   echo
   exit 1
 fi
@@ -108,7 +105,7 @@ echo "$CHECK_OUT" | while IFS='|' read -r tag a b; do
   case "$tag" in
     BAD) echo "  ! $a"; echo "    → 检查多删了逗号、或缺少双引号；不确定就 rm env.json 重新生成" ;;
     MISS) echo "  ! 未填写：$a（$b）" ;;
-    OK)  echo "  ✓ 5 项必填都已就位" ;;
+    OK)  echo "  ✓ user 三项和网关密钥都已就位" ;;
   esac
 done
 

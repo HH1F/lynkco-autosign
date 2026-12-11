@@ -34,8 +34,8 @@ cp env.example.json env.json
 chmod 600 env.json
 ```
 
-`env.json` 里有 5 项必须填：`user.token`、`user.refreshToken`、`user.deviceId`、
-`secrets.nativeAppKey`、`secrets.nativeAppSecret`。
+`env.json` 里只有 `user` 段 3 项要自己填：`token`、`refreshToken`、`deviceId`。
+`secrets` 段（网关密钥）模板里已经填好了，一般不用动。
 
 ### 2. 取 token
 
@@ -77,14 +77,31 @@ python3 lynk_login_web.py
 
 `refreshToken` 有效期大约 30 天，连续一个月没跑过就得重新取一次。
 
-### 3. 填网关密钥
+### 3. 网关密钥（已填好，坏了才需要看）
 
-`nativeAppKey` / `nativeAppSecret` 是 App 客户端带的通用网关密钥，不是你的个人凭据。
-从 [shovelshit/LynkCoHelper](https://github.com/shovelshit/LynkCoHelper) 的 README 里抄当前值，
-或者按它的说明从 APK 运行时提取。
+`nativeAppKey` / `nativeAppSecret` 是 App 客户端内置的通用网关密钥，所有人一样，
+不是你的个人凭据。`env.example.json` 里填的是 2026-12-12 实测可用的值：
 
-这两项会随 App 发版轮换。轮换之后签到返回 `403 Unauthorized Consumer`，
-这不是 token 的问题，换上新 key 就好，哨兵会在签到失败前提醒你。
+```
+nativeAppKey     203760416
+nativeAppSecret  e1msl9aqd101gfcjpo873hrs5jg752og
+```
+
+`cp env.example.json env.json` 之后就能直接用，不用改。
+
+官方每次发版都可能换这对值，旧 key 的接口授权会被收回，表现为签到返回
+`403 Unauthorized Consumer`（不是 token 问题）。真要换了，按这个顺序找新的：
+
+1. `python3 watch_key.py --status` 先确认状态：
+   `400 Invalid Signature` 是 secret 变了，`403` 是 key 被撤权，`401` 是 key 根本不存在
+2. 看 [shovelshit/LynkCoHelper](https://github.com/shovelshit/LynkCoHelper) 的 README，
+   那边通常更快更新
+3. 自己从 APK 提：`appSecret` 外面套了阿里云安全保镖的白盒签名，静态搜不到，
+   得在模拟器里运行时读内存，上游仓库的 `.github/workflows/extract-appsecret.yml`
+   就是干这个的，可以直接复用它跑一次
+4. 把 `python3 watch_key.py` 挂上定时，它能提前发现换 key（原理见下方「密钥哨兵」）
+
+这对值公开不会丢账号，但被大量滥用会加快官方轮换的频率，自己用就好。
 
 ## 启动
 
